@@ -174,13 +174,15 @@ details pre { margin-bottom: 14px; }
   .choices { gap: 18px; }
   .choice-text { padding: 22px; }
 }
-@media (max-width: 660px) {
-  .bar { min-height: 62px; }
-  .bar .brand { font-size: 1.04rem; gap: 7px; }
-  .brand img { width: 36px; height: 36px; }
-  .bar nav { gap: 14px; }
-  .bar nav a { font-size: .82rem; }
+@media (max-width: 820px) {
+  .bar { flex-direction: column; align-items: flex-start; gap: 6px; padding: 12px 0; }
+  .bar .brand { font-size: 1.15rem; line-height: 1.2; gap: 9px; text-wrap: balance; }
+  .brand img { width: 36px; height: 36px; flex: none; }
+  .bar nav { margin-left: 45px; gap: 20px; flex-wrap: wrap; }
+  .bar nav a { font-size: .875rem; padding: 3px 0; }
   .bar .icon { display: none; }
+}
+@media (max-width: 660px) {
   #home { max-width: 440px; margin: 38px auto 12px; }
   #home h1 { font-size: clamp(1.8rem, 8.8vw, 2.3rem); }
   .kicker { font-size: .69rem; }
