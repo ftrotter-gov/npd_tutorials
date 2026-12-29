@@ -1,5 +1,5 @@
-import { guides } from "./examples.js?v=2267b48";
-import { renderResponse, resetResponse } from "./results.js";
+import { guides } from "./examples.js?v=c5a7b4fdc0";
+import { renderResponse, resetResponse } from "./results.js?v=0ec8382324";
 
 const base = "https://directory.cms.gov/fhir/";
 const accept = "application/fhir+json";
@@ -233,7 +233,7 @@ async function run(url) {
       const page = directoryURL(value);
       if (page) run(page);
       else status.textContent = "The paging link is outside the directory API.";
-    });
+    }, current.payerFeed);
   } catch {
     if (controller !== activeRequest) return;
     status.textContent = controller.signal.aborted ? "Timed out after 30 seconds" : "Request failed";

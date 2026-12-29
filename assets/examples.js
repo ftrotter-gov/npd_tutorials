@@ -86,6 +86,31 @@ export const guides = {
   ],
   payer: [
     {
+      heading: "Electronic prior authorization",
+      examples: [
+        {
+          id: "unitedhealthcare",
+          title: "UnitedHealthcare prior authorization",
+          hint: "Search for UnitedHealthcare Insurance Company by exact name and include its endpoints. The payer feed lists one address for submission (PAS) and documentation (DTR), and another for coverage requirements (CRD).",
+          query: "Organization?name:exact=UNITEDHEALTHCARE%20INSURANCE%20COMPANY&_include=Organization:endpoint",
+          payerFeed: {
+            organization: "d28831a2-bdf3-5dfd-9f36-7fe36ec7dcca",
+            source: "https://github.com/ftrotter-gov/CMSPayerEndpointSeed/blob/a05a41ae380d0831452ba76cfb2fabbd126ba0a1/payer_index_files/medicare_advantage/unitedhealthcare_insurance_company/unitedhealthcare_insurance_company_d28831a2-bdf3-5dfd-9f36-7fe36ec7dcca.well_known_payer.json#L66-L68",
+            endpoints: [
+              {
+                address: "https://apigw.optum.com/oihub/fhirpriorauth/v1/fhirpa/R4/{payerId}/{lob}/",
+                label: "PAS 1.2 and DTR 1.2 · Submission and documentation",
+              },
+              {
+                address: "https://apigw.optum.com/oihub/fhirpriorauth/v1/cdsHooksServer/{payerId}/{lob}/api/cds-services",
+                label: "CRD 1.1 · Coverage requirements",
+              },
+            ],
+          },
+        },
+      ],
+    },
+    {
       heading: "One payer, three plans and their endpoints",
       examples: [
         {

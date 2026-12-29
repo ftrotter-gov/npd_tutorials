@@ -4,9 +4,49 @@
 
 [Edit and run the payer examples in your browser](https://ftrotter-gov.github.io/npd_tutorials/#payer)
 
-Use `InsurancePlan` to find a plan, `Organization` to identify the payer
-that owns it, and `Endpoint` to find the electronic addresses listed for
-the plan. The examples below use two different Aetna organizations in Texas.
+## UnitedHealthcare prior authorization
+
+**[Try the UnitedHealthcare search](https://ftrotter-gov.github.io/npd_tutorials/#payer/unitedhealthcare)** · [Open the FHIR Bundle](https://directory.cms.gov/fhir/Organization?name:exact=UNITEDHEALTHCARE%20INSURANCE%20COMPANY&_include=Organization:endpoint)
+
+Which address should a provider use to submit a prior authorization request?
+Search for the payer by its exact legal name. The `_include` parameter brings
+the organization's referenced endpoints into the same response.
+
+```bash
+curl -fsS -G 'https://directory.cms.gov/fhir/Organization' \
+  -H 'Accept: application/fhir+json' \
+  -H 'Prefer: handling=strict' \
+  --data 'name:exact=UNITEDHEALTHCARE%20INSURANCE%20COMPANY' \
+  --data '_include=Organization:endpoint'
+```
+
+When checked, one organization matched and the directory included four
+endpoints. **Two addresses cover three advertised prior authorization
+capabilities.** The [UnitedHealthcare payer feed](https://github.com/ftrotter-gov/CMSPayerEndpointSeed/blob/a05a41ae380d0831452ba76cfb2fabbd126ba0a1/payer_index_files/medicare_advantage/unitedhealthcare_insurance_company/unitedhealthcare_insurance_company_d28831a2-bdf3-5dfd-9f36-7fe36ec7dcca.well_known_payer.json#L66-L68)
+supplies the labels and versions shown first in **Overview**. In **JSON**,
+both records have the name `FHIR API`. Match each `Endpoint.address` to the
+feed to see which service it represents.
+
+| What the provider needs to do | Key in the payer feed |
+| --- | --- |
+| Submit a request using Prior Authorization Support (PAS) | `davinci_pas_submission_endpoint#1.2` |
+| Get forms using Documentation Templates and Rules (DTR) | `davinci_dtr_qpackage_endpoint#1.2` |
+| Check requirements using Coverage Requirements Discovery (CRD) | `davinci_crd_hook_endpoint#1.1` |
+
+**PAS and DTR share this address**
+
+```text
+https://apigw.optum.com/oihub/fhirpriorauth/v1/fhirpa/R4/{payerId}/{lob}/
+```
+
+**CRD uses a separate address**
+
+```text
+https://apigw.optum.com/oihub/fhirpriorauth/v1/cdsHooksServer/{payerId}/{lob}/api/cds-services
+```
+
+The addresses contain `{payerId}` and `{lob}` placeholders. This query only
+reads the public directory. It does not submit an authorization request.
 
 ## One payer, three plans and their endpoints
 
@@ -102,12 +142,12 @@ Several records can share an address.
 ## Read a search response
 
 - `entry[].search.mode` is `match` for records selected by the search and
-  `include` for related records. In the first example only the three plans
-  are matches.
+  `include` for related records. In the UnitedHealthcare search the payer
+  is the match. In the Aetna Texas plan search the three plans are matches.
 - `_count` limits matches per page. Follow `Bundle.link[]` entries with
   `relation` equal to `next` until there are no more pages. A missing
   `total` does not mean zero.
-- Check for `OperationOutcome` warnings even on HTTP 200. The example
+- Check for `OperationOutcome` warnings even on HTTP 200. Each example
   command requests strict handling so an unsupported parameter is easier
   to spot.
 

@@ -44,10 +44,10 @@ function describe(resource) {
   };
 }
 
-function record(resource) {
+function record(resource, label) {
   const { title, detail } = describe(resource);
   const details = element("details");
-  const summary = element("summary", title);
+  const summary = element("summary", label || title);
   summary.append(element("span", detail, "detail"));
   details.append(summary);
   details.addEventListener("toggle", () => {
@@ -58,14 +58,38 @@ function record(resource) {
   return details;
 }
 
-function recordsView(data, url) {
+// Only annotate addresses actually returned and referenced by the named payer.
+// Feed labels are for the overview. Keep the FHIR resources unchanged.
+function advertisedEndpoints(entries, feed) {
+  const matches = new Map();
+  if (!feed) return matches;
+  const payer = entries.find(({ resource }) =>
+    resource?.resourceType === "Organization" && resource.id === feed.organization
+  )?.resource;
+  if (!payer?.endpoint) return matches;
+
+  const references = new Set(payer.endpoint.map(item => item.reference));
+  for (const { address, label } of feed.endpoints) {
+    for (const { resource } of entries) {
+      if (resource?.resourceType === "Endpoint" && resource.address === address &&
+          references.has("Endpoint/" + resource.id)) {
+        matches.set(resource, label);
+      }
+    }
+  }
+  return matches;
+}
+
+function recordsView(data, url, feed) {
   const view = element("div", "", "records");
   const bundle = data.resourceType === "Bundle";
   const entries = bundle ? data.entry || [] : [{ resource: data }];
+  const advertised = advertisedEndpoints(entries, feed);
   const groups = new Map();
   for (const { resource, search } of entries) {
-    if (!resource) continue;
-    const key = resource.resourceType + (search?.mode === "include" ? " · included" : "");
+    if (!resource || advertised.has(resource)) continue;
+    const group = advertised.size && resource.resourceType === "Endpoint" ? "Other endpoints" : resource.resourceType;
+    const key = group + (search?.mode === "include" ? " · included" : "");
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(resource);
   }
@@ -84,6 +108,15 @@ function recordsView(data, url) {
     totals.textContent = summary.join(" · ");
     if (!entries.length && !countOnly) view.append(element("p", "No records on this page."));
     if (countOnly) view.append(element("p", "This query requests a count only."));
+  }
+
+  if (advertised.size) {
+    const heading = element("h4", "Prior authorization endpoints (" + advertised.size + ") · ");
+    const source = element("a", "Labels from payer feed ↗");
+    source.href = feed.source;
+    heading.append(source);
+    view.append(heading);
+    for (const [resource, label] of advertised) view.append(record(resource, label));
   }
 
   for (const [key, resources] of groups) {
@@ -121,7 +154,7 @@ function displayJSON(data) {
   raw.replaceChildren(fragment);
 }
 
-export function renderResponse(data, url, goToPage) {
+export function renderResponse(data, url, goToPage, feed) {
   displayJSON(data);
   copyJSON.disabled = false;
   overview.replaceChildren();
@@ -137,7 +170,7 @@ export function renderResponse(data, url, goToPage) {
       overview.append(element("p", [issue.severity, message].filter(Boolean).join(" · "), "error"));
     }
   }
-  overview.append(recordsView(data, url));
+  overview.append(recordsView(data, url, feed));
   if (data.resourceType !== "Bundle") return;
   for (const relation of ["previous", "next"]) {
     const link = data.link?.find(item => item.relation === relation);
