@@ -1,13 +1,29 @@
-# COMMUNITY.md
-
-{{ cookiecutter.project_repo_name }} is supported by a dedicated team of individuals fulfilling various roles to ensure its success, security, and alignment with government standards and agency goals.
+# NPD Tutorials community
 
 ## Project Members
 
-<!-- TODO: Who are the points of contact in your project who are responsible/accountable for the project? This can often be an engineering or design manager or leader, who may or may not be the primary maintainers of the project.
+| Role | Name | Affiliation |
+| --- | --- | --- |
+| Initial maintainer | Fred Trotter | CMS |
 
-Roles to include, but not limited to: Project Owner, Technical Lead, Developers/Contributors, Community Manager, Security Team, Policy Advisor, Contracting Officer's Representative, Compliance Officer, Procurement Officer -->
+## Feedback
 
-| Role   | Name    | Affiliation    |
-| :----- | :------ | :------------- |
-| {role} | {names} | {affiliations} |
+[Open a GitHub issue](https://github.com/ftrotter-gov/npd_tutorials/issues)
+with the question you want the directory to answer. For a broken example,
+include the tutorial link, the public query, the date you ran it and what
+you expected to see. Omit patient information, credentials and private URLs.
+
+## Contributing a query
+
+1. Choose the [practitioner](NPD%20FHIR%20Queries/Practitioner%20Queries.md)
+   or [payer](NPD%20FHIR%20Queries/Payer%20Queries.md) guide. For a new topic,
+   add a Markdown file in [NPD FHIR Queries](NPD%20FHIR%20Queries/) and link
+   it from the [documentation index](README.md#documentation-index).
+2. Describe the question and give readers a working link and a copyable
+   request. Explain which identifiers to replace and how to read the result.
+3. Run the query against the public directory. Check that the result
+   answers the question, inspect warnings and follow any relevant references.
+   Date any sample counts so readers know when you observed them.
+
+Report security vulnerabilities through the
+[CMS disclosure program](https://bugcrowd.com/cms-vdp).

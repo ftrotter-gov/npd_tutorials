@@ -1,95 +1,62 @@
-# {{ cookiecutter.project_name }}
+# NPD Tutorials
 
-{{ cookiecutter.project_description }}
+Learn to query the [CMS National Provider Directory (NPD)](https://directory.cms.gov/developers)
+using the Fast Healthcare Interoperability Resources (FHIR) R4 API.
 
 ## About the Project
 
-**{project_statement}**
+Start with a question, run a live query, and follow the references in the
+response. Each tutorial uses public directory records and includes a
+copyable `curl` command. You can also open the query links in a browser.
 
-<!---
-### Project Vision
-**{project vision}** -->
+## Documentation Index
 
-<!--
-### Project Mission
-**{project mission}** -->
+| What do you want to find? | Start here |
+| --- | --- |
+| Where does a practitioner work? | [Find a practitioner by NPI and follow their roles to organizations and locations](NPD%20FHIR%20Queries/Practitioner%20Queries.md#where-does-a-practitioner-work) |
+| Who practices at a site or in a specialty? | [Search by name, specialty or place](NPD%20FHIR%20Queries/Practitioner%20Queries.md#search-by-name-specialty-or-place) |
+| Which payer and endpoints belong to a plan? | [Get three Aetna Texas plans, their owner and their endpoints in one Bundle](NPD%20FHIR%20Queries/Payer%20Queries.md#one-payer-three-plans-and-their-endpoints) |
+| How do I start with a plan name or contract number? | [Find the payer that owns a plan](NPD%20FHIR%20Queries/Payer%20Queries.md#find-the-payer-that-owns-a-plan) |
+| How many Direct endpoints are listed? | [Find and count endpoints across the directory](NPD%20FHIR%20Queries/Payer%20Queries.md#find-and-count-endpoints) |
 
-<!--
-### Agency Mission
-TODO: Good to include since this is an agency-led project -->
+## Running the examples
 
-<!--
-### Team Mission
-TODO: Good to include since this is an agency-led project -->
+The base URL is `https://directory.cms.gov/fhir/`. Append a path from a
+tutorial and send an HTTP GET request. Keep the entire URL in single quotes
+at the command line so the shell passes every `&` to the server.
 
-<!--
-## Core Team
+A search returns a FHIR `Bundle`. Look in `entry[].resource` for the records.
+A direct read such as `Location/{id}` returns the resource itself. The
+directory changes over time, so a query may return different records later.
 
-A list of core team members responsible for the code and documentation in this repository can be found in [COMMUNITY.md](COMMUNITY.md).
--->
+See the [CMS CapabilityStatement](https://directory.cms.gov/fhir/metadata)
+for the server's published capabilities and [FHIR R4 search](https://hl7.org/fhir/R4/search.html)
+for search parameters and paging.
 
-<!--
-## Repository Structure
+## Community
 
-TODO: Including the repository structure helps viewers quickly understand the project layout. Using the "tree -d" command can be a helpful way to generate this information, but, be sure to update it as the project evolves and changes over time.
-
-**{list directories and descriptions}**
-
-TODO: Add a 'table of contents" for your documentation. Tier 0/1 projects with simple README.md files without many sections may or may not need this, but it is still extremely helpful to provide "bookmark" or "anchor" links to specific sections of your file to be referenced in tickets, docs, or other communication channels.
-
-**{list of .md at top directory and descriptions}**
-
--->
-
-<!---
-## Local Development
-
- TODO - with example below:
-This project is monorepo with several apps. Please see the [api](./api/README.md) and [frontend](./frontend/README.md) READMEs for information on spinning up those projects locally. Also see the project [documentation](./documentation) for more info.
--->
-
-<!--
-## Coding Style and Linters
-
-TODO - Add the repo's linting and code style guidelines
-
-Each application has its own linting and testing guidelines. Lint and code tests are run on each commit, so linters and tests should be run locally before committing.
- -->
-
-<!---
-## Branching Model
-
-TODO - with example below:
-This project follows [trunk-based development](https://trunkbaseddevelopment.com/), which means:
-
-* Make small changes in [short-lived feature branches](https://trunkbaseddevelopment.com/short-lived-feature-branches/) and merge to `main` frequently.
-* Be open to submitting multiple small pull requests for a single ticket (i.e. reference the same ticket across multiple pull requests).
-* Treat each change you merge to `main` as immediately deployable to production. Do not merge changes that depend on subsequent changes you plan to make, even if you plan to make those changes shortly.
-* Ticket any unfinished or partially finished work.
-* Tests should be written for changes introduced, and adhere to the text percentage threshold determined by the project.
-
-This project uses **continuous deployment** using [Github Actions](https://github.com/features/actions) which is configured in the [./github/workflows](.github/workflows) directory.
-
-Pull-requests are merged to `main` and the changes are immediately deployed to the development environment. Releases are created to push changes to production.
--->
+[Open an issue](https://github.com/ftrotter-gov/npd_tutorials/issues) to
+suggest a tutorial or report an example that no longer works. See
+[COMMUNITY.md](COMMUNITY.md) for the project contact and how to contribute.
 
 ## Policies
 
 ### Open Source Policy
 
-We adhere to the [CMS Open Source Policy](https://github.com/CMSGov/cms-open-source-policy). If you have any questions, just [shoot us an email](mailto:opensource@cms.hhs.gov).
+We follow the [CMS Open Source Policy](https://github.com/CMSGov/cms-open-source-policy).
+Send questions to [opensource@cms.hhs.gov](mailto:opensource@cms.hhs.gov).
 
 ### Security and Responsible Disclosure Policy
 
-_Submit a vulnerability:_ Vulnerability reports can be submitted through [Bugcrowd](https://bugcrowd.com/cms-vdp). Reports may be submitted anonymously. If you share contact information, we will acknowledge receipt of your report within 3 business days.
+Report vulnerabilities through [Bugcrowd](https://bugcrowd.com/cms-vdp).
+Reports may be submitted anonymously. If you share contact information, we
+will acknowledge receipt of your report within 3 business days.
 
 ### Software Bill of Materials (SBOM)
 
-A Software Bill of Materials (SBOM) is a formal record containing the details and supply chain relationships of various components used in building software.
-
-In the spirit of [Executive Order 14028 - Improving the Nation's Cyber Security](https://www.gsa.gov/technology/it-contract-vehicles-and-purchasing-programs/information-technology-category/it-security/executive-order-14028), a SBOM for this repository is provided here: https://github.com/{{ cookiecutter.project_org }}/{{ cookiecutter.project_repo_name }}/network/dependencies.
-
-For more information and resources about SBOMs, visit: https://www.cisa.gov/sbom.
+The Markdown tutorials have no runtime dependencies. See the
+[GitHub dependency graph](https://github.com/ftrotter-gov/npd_tutorials/network/dependencies)
+for repository dependencies.
 
 ## Public domain
 
