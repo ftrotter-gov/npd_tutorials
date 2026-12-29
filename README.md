@@ -3,6 +3,14 @@
 Learn to query the [CMS National Provider Directory (NPD)](https://directory.cms.gov/developers)
 using the Fast Healthcare Interoperability Resources (FHIR) R4 API.
 
+[Open the interactive FHIR query examples](https://ftrotter-gov.github.io/npd_tutorials/)
+
+Choose [practitioner search](https://ftrotter-gov.github.io/npd_tutorials/#practitioner)
+or [payer search](https://ftrotter-gov.github.io/npd_tutorials/#payer).
+Edit the URL and select **Run query**. Expand a record to inspect it or
+choose **JSON** to see the full response. The browser sends your request
+directly to CMS. Use public directory data only.
+
 ## About the Project
 
 Start with a question, run a live query, and follow the references in the
@@ -54,7 +62,7 @@ will acknowledge receipt of your report within 3 business days.
 
 ### Software Bill of Materials (SBOM)
 
-The Markdown tutorials have no runtime dependencies. See the
+The interactive examples use HTML, CSS and JavaScript with no third-party libraries. See the
 [GitHub dependency graph](https://github.com/ftrotter-gov/npd_tutorials/network/dependencies)
 for repository dependencies.
 

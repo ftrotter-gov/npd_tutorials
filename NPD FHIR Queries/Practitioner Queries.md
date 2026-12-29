@@ -2,6 +2,8 @@
 
 [All tutorials](../README.md#documentation-index) · [Payer queries](Payer%20Queries.md)
 
+[Edit and run the practitioner examples in your browser](https://ftrotter-gov.github.io/npd_tutorials/#practitioner)
+
 A practitioner may work for several organizations at different sites.
 A `PractitionerRole` connects one practitioner to the organization and
 locations for a particular role. Follow the references on each role to

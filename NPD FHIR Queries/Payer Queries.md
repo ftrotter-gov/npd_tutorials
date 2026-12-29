@@ -2,6 +2,8 @@
 
 [All tutorials](../README.md#documentation-index) · [Practitioner queries](Practitioner%20Queries.md)
 
+[Edit and run the payer examples in your browser](https://ftrotter-gov.github.io/npd_tutorials/#payer)
+
 Use `InsurancePlan` to find a plan, `Organization` to identify the payer
 that owns it, and `Endpoint` to find the electronic addresses listed for
 the plan. The examples below use two different Aetna organizations in Texas.
