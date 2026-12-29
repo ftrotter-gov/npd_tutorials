@@ -1,12 +1,13 @@
 import { guides } from "./examples.js";
-import { renderResponse } from "./results.js";
+import { renderResponse, resetResponse } from "./results.js";
 
 const base = "https://directory.cms.gov/fhir/";
 const accept = "application/fhir+json";
 const byId = id => document.getElementById(id);
 const query = byId("query");
-const picker = byId("picker");
-const output = byId("output");
+const menu = byId("examples");
+const toggle = byId("menu-toggle");
+const category = { practitioner: "Practitioner", payer: "Payer" };
 const status = byId("status");
 const feedback = byId("feedback");
 const runLabel = byId("run-label");
@@ -14,73 +15,109 @@ const drafts = new Map();
 let current;
 let activeRequest;
 
-function clearResults() {
+function clearResults(message) {
   activeRequest?.abort();
   activeRequest = null;
   runLabel.textContent = "Run query";
   feedback.textContent = "";
   status.textContent = "";
   status.className = "";
-  const prompt = document.createElement("p");
-  prompt.textContent = "Run the query to see the directory response here.";
-  output.replaceChildren(prompt);
+  resetResponse(message);
   byId("response").removeAttribute("aria-busy");
 }
 
 function fitQuery() {
   if (byId("workspace").hidden) return;
   query.style.height = "auto";
-  query.style.height = Math.min(query.scrollHeight + 2, 360) + "px";
+  query.style.height = Math.min(query.scrollHeight + 2, 160) + "px";
 }
 
-function showExamples(topic, groups) {
-  const category = topic === "payer" ? "Payer" : "Practitioner";
-  const nav = byId("examples");
-  byId("topic").textContent = category + " search";
-  byId("workspace").classList.toggle("payer", topic === "payer");
-  byId("guide").href = "https://github.com/ftrotter-gov/npd_tutorials/blob/main/NPD%20FHIR%20Queries/" +
-    category + "%20Queries.md";
-  nav.replaceChildren();
-  picker.replaceChildren();
-  for (const group of groups) {
-    const heading = document.createElement("h3");
-    heading.textContent = group.heading;
-    heading.className = "group-title";
-    nav.append(heading);
-    const choices = document.createElement("optgroup");
-    choices.label = group.heading;
-    for (const example of group.examples) {
-      const hash = "#" + topic + "/" + example.id;
-      const link = document.createElement("a");
-      link.href = hash;
-      link.textContent = example.title;
-      if (example === current) link.setAttribute("aria-current", "page");
-      nav.append(link);
-      choices.append(new Option(example.title, hash, false, example === current));
+function buildMenu() {
+  const topics = document.createElement("div");
+  topics.className = "topics";
+  menu.append(topics);
+  for (const [topic, groups] of Object.entries(guides)) {
+    const filter = document.createElement("button");
+    filter.textContent = category[topic];
+    filter.setAttribute("aria-controls", topic + "-list");
+    filter.addEventListener("click", () => showTopic(topic));
+    topics.append(filter);
+    const list = document.createElement("div");
+    list.id = topic + "-list";
+    list.className = "search-list";
+    for (const group of groups) {
+      const heading = document.createElement("h3");
+      heading.textContent = group.heading;
+      heading.className = "group-title";
+      list.append(heading);
+      for (const example of group.examples) {
+        const link = document.createElement("a");
+        link.href = "#" + topic + "/" + example.id;
+        link.textContent = example.title;
+        list.append(link);
+      }
     }
-    picker.append(choices);
+    menu.append(list);
+    byId(topic + "-count").textContent = list.querySelectorAll("a").length;
   }
 }
+
+function showTopic(topic) {
+  menu.scrollTop = 0;
+  for (const filter of menu.querySelectorAll("button")) {
+    const list = byId(filter.getAttribute("aria-controls"));
+    list.hidden = list.id !== topic + "-list";
+    filter.setAttribute("aria-pressed", String(!list.hidden));
+  }
+}
+
+function setMenu(open) {
+  menu.hidden = !open;
+  toggle.setAttribute("aria-expanded", String(open));
+  fitQuery();
+}
+
+toggle.addEventListener("click", () => setMenu(menu.hidden));
+menu.addEventListener("click", event => {
+  if (event.target.closest("a") && !event.ctrlKey && !event.metaKey && !event.shiftKey) {
+    setMenu(false);
+    toggle.focus();
+  }
+});
+document.addEventListener("keydown", event => {
+  if (event.key === "Escape" && !menu.hidden) {
+    setMenu(false);
+    toggle.focus();
+  }
+});
 
 function navigate(event) {
   if (current) drafts.set(current, query.value);
   clearResults();
   const [topic, id] = location.hash.slice(1).split("/");
   const groups = Object.hasOwn(guides, topic) && guides[topic];
+  document.body.classList.toggle("searching", Boolean(groups));
   byId("home").hidden = Boolean(groups);
   byId("workspace").hidden = !groups;
   if (groups) {
     const examples = groups.flatMap(group => group.examples);
     current = examples.find(example => example.id === id) || examples[0];
-    showExamples(topic, groups);
-    byId("position").textContent = "Example " + (examples.indexOf(current) + 1) + " of " + examples.length;
+    showTopic(topic);
+    menu.querySelector("[aria-current]")?.removeAttribute("aria-current");
+    const selection = "#" + topic + "/" + current.id;
+    menu.querySelector('a[href="' + selection + '"]').setAttribute("aria-current", "page");
+    byId("workspace").classList.toggle("payer", topic === "payer");
+    byId("guide").href = "https://github.com/ftrotter-gov/npd_tutorials/blob/main/NPD%20FHIR%20Queries/" +
+      category[topic] + "%20Queries.md";
+    byId("position").textContent = category[topic] + " search · " + (examples.indexOf(current) + 1) + " of " + examples.length;
     byId("title").textContent = current.title;
     byId("hint").textContent = current.hint;
     query.value = drafts.get(current) ?? base + current.query;
-    fitQuery();
+    setMenu(false);
     document.title = current.title + " · NPD Tutorials";
   } else {
     current = null;
+    setMenu(false);
     document.title = "FHIR query examples · NPD Tutorials";
   }
   if (event) {
@@ -124,17 +161,14 @@ async function copy(text, label, target = feedback) {
 
 async function run(url) {
   if (!url) return;
-  clearResults();
+  clearResults("Waiting for the directory…");
   const controller = new AbortController();
   activeRequest = controller;
   const timeout = setTimeout(() => controller.abort(), 30000);
   const panel = byId("response");
   runLabel.textContent = "Cancel";
-  output.replaceChildren();
   status.textContent = "Requesting data…";
   panel.setAttribute("aria-busy", "true");
-  const top = panel.getBoundingClientRect().top;
-  const reveal = top > window.innerHeight - 240 || top < 0;
   try {
     const response = await fetch(url, {
       headers: { Accept: accept },
@@ -148,30 +182,25 @@ async function run(url) {
     if (controller.signal.aborted) throw new Error("Timeout");
     status.textContent = "HTTP " + response.status;
     status.className = response.ok ? "ok" : "error";
-    if (!data?.resourceType) {
-      output.textContent = "The directory did not return FHIR JSON. Check the request and try again.";
+    if (!data) {
+      resetResponse("The directory did not return JSON. Check the request and try again.");
       return;
     }
-    renderResponse(output, data, url, {
-      copy,
-      failed: !response.ok,
-      goToPage(value) {
-        const page = directoryURL(value);
-        if (page) run(page);
-        else status.textContent = "The paging link is outside the directory API.";
-      },
+    renderResponse(data, url, value => {
+      const page = directoryURL(value);
+      if (page) run(page);
+      else status.textContent = "The paging link is outside the directory API.";
     });
   } catch {
     if (controller !== activeRequest) return;
     status.textContent = controller.signal.aborted ? "Timed out after 30 seconds" : "Request failed";
     status.className = "error";
-    output.textContent = "Check the URL and your connection, then try again. You can also copy the curl command to run it in a terminal.";
+    resetResponse("Check the URL and your connection, then try again. You can also copy the curl command to run it in a terminal.");
   } finally {
     clearTimeout(timeout);
     if (controller === activeRequest) {
       activeRequest = null;
       panel.removeAttribute("aria-busy");
-      if (reveal) panel.scrollIntoView({ block: "start" });
       runLabel.textContent = "Run query";
     }
   }
@@ -182,7 +211,10 @@ byId("request").addEventListener("submit", event => {
   if (activeRequest) clearResults();
   else run(editorURL());
 });
-query.addEventListener("input", clearResults);
+query.addEventListener("input", () => {
+  clearResults();
+  fitQuery();
+});
 query.addEventListener("keydown", event => {
   if (event.key === "Enter" && (event.ctrlKey || event.metaKey)) {
     event.preventDefault();
@@ -203,10 +235,10 @@ byId("copy-curl").addEventListener("click", () => {
   const url = editorURL();
   if (url) copy("curl -sS --globoff -H 'Accept: " + accept + "' '" + url.href.replaceAll("'", "%27") + "'", "curl command");
 });
-picker.addEventListener("change", () => { location.hash = picker.value; });
+byId("copy-json").addEventListener("click", () => {
+  copy(byId("raw").textContent, "JSON", byId("copied"));
+});
 window.addEventListener("hashchange", navigate);
 window.addEventListener("resize", fitQuery);
-for (const [topic, groups] of Object.entries(guides)) {
-  byId(topic + "-count").textContent = groups.flatMap(group => group.examples).length;
-}
+buildMenu();
 navigate();

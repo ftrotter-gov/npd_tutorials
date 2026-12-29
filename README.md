@@ -7,9 +7,13 @@ using the Fast Healthcare Interoperability Resources (FHIR) R4 API.
 
 Choose [practitioner search](https://ftrotter-gov.github.io/npd_tutorials/#practitioner)
 or [payer search](https://ftrotter-gov.github.io/npd_tutorials/#payer).
-Edit the URL and select **Run query**. Expand a record to inspect it or
-choose **JSON** to see the full response. The browser sends your request
-directly to CMS. Use public directory data only.
+Use **Other Searches** on the left to switch examples. Edit the URL and
+select **Run query**. The browser sends your request directly to CMS.
+Use public directory data only.
+
+On a wide screen, **Overview** and **JSON** appear side by side. Expand a
+record in the overview and scroll through the full JSON response independently.
+**Copy JSON** copies the entire response for the current page.
 
 ## About the Project
 

@@ -1,4 +1,10 @@
 // Render FHIR data as text, including narrative fields and server diagnostics.
+const overview = document.getElementById("overview");
+const totals = document.getElementById("totals");
+const paging = document.getElementById("paging");
+const raw = document.getElementById("raw");
+const copyJSON = document.getElementById("copy-json");
+
 function element(tag, text = "", className = "") {
   const node = document.createElement(tag);
   node.className = className;
@@ -75,49 +81,64 @@ function recordsView(data, url) {
     } else if (!summary.length) {
       summary.push("The directory did not report a total.");
     }
-    view.append(element("p", summary.join(" · ")));
+    totals.textContent = summary.join(" · ");
+    if (!entries.length && !countOnly) view.append(element("p", "No records on this page."));
+    if (countOnly) view.append(element("p", "This query requests a count only."));
   }
 
   for (const [key, resources] of groups) {
-    view.append(element("h3", key + " (" + resources.length + ")"));
+    view.append(element("h4", key + " (" + resources.length + ")"));
     for (const resource of resources) view.append(record(resource));
   }
   return view;
 }
 
-export function renderResponse(output, data, url, { copy, goToPage, failed }) {
+export function resetResponse(message = "Run the query to see matching records.") {
+  overview.replaceChildren(element("p", message, "placeholder"));
+  totals.textContent = "";
+  paging.replaceChildren();
+  raw.replaceChildren();
+  document.getElementById("copied").textContent = "";
+  copyJSON.disabled = true;
+  overview.scrollTop = raw.scrollTop = 0;
+  raw.scrollLeft = 0;
+}
+
+function displayJSON(data) {
+  const text = JSON.stringify(data, null, 2);
+  // Keep large responses in a single text node to limit browser memory use.
+  if (text.length > 1000000) {
+    raw.textContent = text;
+    return;
+  }
+  const fragment = document.createDocumentFragment();
+  let start = 0;
+  for (const key of text.matchAll(/^ *"(?:[^"\\]|\\.)*"(?=: )/gm)) {
+    fragment.append(text.slice(start, key.index), element("span", key[0], "key"));
+    start = key.index + key[0].length;
+  }
+  fragment.append(text.slice(start));
+  raw.replaceChildren(fragment);
+}
+
+export function renderResponse(data, url, goToPage) {
+  displayJSON(data);
+  copyJSON.disabled = false;
+  overview.replaceChildren();
+  if (!data.resourceType) {
+    overview.append(element("p", "The directory returned JSON without a FHIR resource type.", "error"));
+    return;
+  }
   const errors = data.resourceType === "OperationOutcome" ? [data] :
     (data.entry || []).map(e => e.resource).filter(r => r?.resourceType === "OperationOutcome");
   for (const outcome of errors) {
     for (const issue of outcome.issue || []) {
       const message = issue.diagnostics || issue.details?.text || issue.code;
-      output.append(element("p", [issue.severity, message].filter(Boolean).join(" · "), "error"));
+      overview.append(element("p", [issue.severity, message].filter(Boolean).join(" · "), "error"));
     }
   }
-
-  const toolbar = element("div", "", "toolbar");
-  const tabs = element("div", "", "tabs");
-  const records = button("Overview", () => selectView(false));
-  const json = button("JSON", () => selectView(true));
-  const overview = recordsView(data, url);
-  const raw = element("pre");
-  raw.tabIndex = 0;
-  function selectView(rawMode) {
-    overview.hidden = rawMode;
-    raw.hidden = !rawMode;
-    records.setAttribute("aria-pressed", String(!rawMode));
-    json.setAttribute("aria-pressed", String(rawMode));
-    if (rawMode && !raw.textContent) raw.textContent = JSON.stringify(data, null, 2);
-  }
-  selectView(failed || data.resourceType === "OperationOutcome");
-  const copied = element("span");
-  copied.setAttribute("role", "status");
-  tabs.append(records, json);
-  toolbar.append(tabs, copied, button("Copy JSON", () => copy(JSON.stringify(data, null, 2), "JSON", copied)));
-  output.append(toolbar, overview, raw);
-
+  overview.append(recordsView(data, url));
   if (data.resourceType !== "Bundle") return;
-  const paging = element("div", "", "paging");
   for (const relation of ["previous", "next"]) {
     const link = data.link?.find(item => item.relation === relation);
     if (link?.url) {
@@ -125,5 +146,4 @@ export function renderResponse(output, data, url, { copy, goToPage, failed }) {
       paging.append(button(label, () => goToPage(link.url)));
     }
   }
-  if (paging.childElementCount) output.append(paging);
 }

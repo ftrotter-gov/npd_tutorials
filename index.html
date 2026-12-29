@@ -87,43 +87,69 @@
       </div>
     </section>
     <section id="workspace" hidden>
-      <div class="crumbs">
-        <a href="#home"><svg class="icon" aria-hidden="true"><use href="#arrow"/></svg>All examples</a>
-        <a id="guide">Read the guide <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
-      </div>
-      <div class="layout">
-        <aside>
-          <h2 id="topic"></h2>
-          <nav id="examples" aria-labelledby="topic"></nav>
-          <select id="picker" aria-label="Choose an example"></select>
-        </aside>
-        <article>
-          <p class="kicker" id="position"></p>
-          <h1 id="title" tabindex="-1"></h1>
+      <aside aria-label="Search navigation">
+        <button id="menu-toggle" aria-expanded="false" aria-controls="examples">
+          <svg class="icon" aria-hidden="true" viewBox="0 0 24 24">
+            <rect x="2.5" y="3.5" width="19" height="17" rx="2"/><path d="M9 4v16m5-11 3 3-3 3"/>
+          </svg>
+          <span>Other Searches</span>
+        </button>
+        <nav id="examples" aria-label="Other searches" hidden></nav>
+      </aside>
+      <article>
+        <form id="request">
+          <div class="row">
+            <h1 id="title" tabindex="-1"></h1>
+            <span id="position"></span>
+            <a id="guide">Read the guide <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+          </div>
           <p id="hint"></p>
-          <form id="request" class="panel">
-            <div class="row">
-              <label for="query">Edit the query</label>
-              <button id="reset" type="button">Reset</button>
+          <div class="editor">
+            <div class="url-field">
+              <label for="query">GET<span class="sr-only"> — Edit the query URL</span></label>
+              <textarea id="query" required rows="1" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="hint notice"></textarea>
             </div>
-            <textarea id="query" required rows="4" autocapitalize="off" autocomplete="off" autocorrect="off" spellcheck="false" aria-describedby="notice"></textarea>
+            <button class="run" type="submit">
+              <svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M4 2 18 10 4 18Z"/></svg>
+              <span id="run-label">Run query</span>
+            </button>
+          </div>
+          <div class="actions">
             <p id="notice">Use public directory data only. Queries go directly to directory.cms.gov.</p>
-            <div class="actions">
-              <button class="run" type="submit"><svg class="icon" aria-hidden="true" viewBox="0 0 20 20"><path fill="currentColor" stroke="none" d="M4 2 18 10 4 18Z"/></svg><span id="run-label">Run query</span></button>
-              <button type="button" id="copy-url"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copy URL</button>
-              <button type="button" id="copy-curl">Copy curl</button>
-            </div>
-            <p id="feedback" role="status"></p>
-          </form>
-          <section id="response" class="panel" aria-labelledby="result-heading">
-            <div class="row">
-              <h2 id="result-heading">Results</h2>
-              <span id="status" role="status"></span>
-            </div>
-            <div id="output"></div>
-          </section>
-        </article>
-      </div>
+            <span id="feedback" role="status"></span>
+            <button id="reset" type="button">Reset</button>
+            <button type="button" id="copy-url"><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copy URL</button>
+            <button type="button" id="copy-curl">Copy curl</button>
+          </div>
+        </form>
+        <section id="response" aria-labelledby="result-heading">
+          <div class="row">
+            <h2 id="result-heading">Results</h2>
+            <span id="status" role="status"></span>
+            <div id="paging"></div>
+          </div>
+          <div id="output">
+            <section class="pane" aria-labelledby="overview-heading">
+              <div class="pane-header">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.5M3 12h.5M3 19h.5"/></svg>
+                <h3 id="overview-heading">Overview</h3>
+                <span id="totals"></span>
+              </div>
+              <div id="overview" tabindex="0" role="region" aria-label="Result records"></div>
+            </section>
+            <section class="pane" aria-labelledby="json-heading">
+              <div class="pane-header">
+                <svg class="icon" aria-hidden="true" viewBox="0 0 24 24"><path d="M9 3H7Q5 3 5 5v4q0 3-3 3 3 0 3 3v4q0 2 2 2h2M15 3h2q2 0 2 2v4q0 3 3 3-3 0-3 3v4q0 2-2 2h-2"/></svg>
+                <h3 id="json-heading">JSON</h3>
+                <span id="copied" role="status"></span>
+                <label class="wrap"><input id="wrap" type="checkbox" aria-controls="raw">Wrap lines</label>
+                <button id="copy-json" type="button" disabled><svg class="icon" aria-hidden="true"><use href="#copy"/></svg>Copy JSON</button>
+              </div>
+              <pre id="raw" tabindex="0" aria-label="Full JSON response"></pre>
+            </section>
+          </div>
+        </section>
+      </article>
     </section>
   </main>
   <footer>Data source <a href="https://directory.cms.gov/">directory.cms.gov <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></footer>
