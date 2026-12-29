@@ -1,4 +1,4 @@
-import { guides } from "./examples.js";
+import { guides } from "./examples.js?v=2267b48";
 import { renderResponse, resetResponse } from "./results.js";
 
 const base = "https://directory.cms.gov/fhir/";
