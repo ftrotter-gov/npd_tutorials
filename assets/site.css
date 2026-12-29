@@ -177,7 +177,7 @@ details pre { margin-bottom: 14px; }
 @media (max-width: 660px) {
   .bar { min-height: 62px; }
   .bar .brand { font-size: 1.04rem; gap: 7px; }
-  .brand svg { width: 30px; }
+  .brand img { width: 36px; height: 36px; }
   .bar nav { gap: 14px; }
   .bar nav a { font-size: .82rem; }
   .bar .icon { display: none; }
