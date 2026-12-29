@@ -68,7 +68,6 @@ and page through the roles.
 | [Find active roles and practitioners at an organization](https://directory.cms.gov/fhir/PractitionerRole?organization=Organization/1285826438&active=true&_include=PractitionerRole:practitioner&_count=5) | `PractitionerRole?organization=Organization/1285826438&active=true&_include=PractitionerRole:practitioner&_count=5` |
 | [Find an organization’s affiliations and include the primary organizations](https://directory.cms.gov/fhir/OrganizationAffiliation?participating-organization=Organization/1003348327&_include=OrganizationAffiliation:primary-organization&_count=5) | `OrganizationAffiliation?participating-organization=Organization/1003348327&_include=OrganizationAffiliation:primary-organization&_count=5` |
 | [Find locations in ZIP code 21287](https://directory.cms.gov/fhir/Location?address-postalcode=21287&_count=2) | `Location?address-postalcode=21287&_count=2` |
-| [See an active healthcare service](https://directory.cms.gov/fhir/HealthcareService?active=true&_count=1) | `HealthcareService?active=true&_count=1` |
 
 - **Name.** Several people may share a name. Check identifiers before
   choosing a practitioner.

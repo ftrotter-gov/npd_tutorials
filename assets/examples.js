@@ -81,12 +81,6 @@ export const guides = {
           hint: "Change 21287 to another ZIP code. The _count parameter limits how many matching locations appear on each page.",
           query: "Location?address-postalcode=21287&_count=2",
         },
-        {
-          id: "service",
-          title: "Active healthcare services",
-          hint: "Start with one active HealthcareService. Increase _count to compare services and look for the organizations and locations they reference.",
-          query: "HealthcareService?active=true&_count=1",
-        },
       ],
     },
   ],
