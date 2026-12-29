@@ -163,7 +163,7 @@ article { display: grid; grid-template-rows: auto minmax(260px, 1fr); min-width:
   border-radius: 7px 0 0 7px;
   border-right: 1px solid var(--line);
 }
-textarea, pre, .detail { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
+textarea, pre, .detail, #preview { font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace; }
 textarea {
   resize: vertical;
   min-height: 46px;
@@ -182,6 +182,43 @@ textarea {
 textarea:focus-visible { outline: none; }
 .run { color: white; background: var(--accent); padding: 0 21px; font-size: .97rem; border-radius: 7px; }
 .run:hover { text-decoration: none; filter: brightness(.91); }
+.query-preview {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+  margin-top: 9px;
+  padding: 7px 12px;
+  border-radius: 6px;
+  background: #f5f7f9;
+  color: #56616f;
+}
+#preview-label { font-size: .82rem; font-weight: 600; white-space: nowrap; }
+#preview {
+  min-width: 0;
+  max-height: 7.5em;
+  overflow: auto;
+  font-size: .9rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+#preview button {
+  display: inline-block;
+  max-width: 100%;
+  padding: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  white-space: inherit;
+  overflow-wrap: inherit;
+  border-radius: 3px;
+}
+#preview button span { color: #08743b; font-weight: 650; }
+#preview button:hover, #preview button:focus-visible {
+  background: #dcf4e5;
+  text-decoration: none;
+  outline-offset: -1px;
+}
 .actions { gap: 20px; margin-top: 5px; flex-wrap: wrap; }
 #notice, #feedback, #status, #copied, #totals, .detail { font-size: .835rem; }
 #notice { margin-right: auto; }

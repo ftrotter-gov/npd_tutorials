@@ -5,6 +5,7 @@ const base = "https://directory.cms.gov/fhir/";
 const accept = "application/fhir+json";
 const byId = id => document.getElementById(id);
 const query = byId("query");
+const preview = byId("preview");
 const menu = byId("examples");
 const toggle = byId("menu-toggle");
 const category = { practitioner: "Practitioner", payer: "Payer" };
@@ -30,6 +31,47 @@ function fitQuery() {
   if (byId("workspace").hidden) return;
   query.style.height = "auto";
   query.style.height = Math.min(query.scrollHeight + 2, 160) + "px";
+}
+
+// Use the original text offsets so encoded values and repeated parameters
+// keep their exact spelling and select the right occurrence in the editor.
+function updatePreview() {
+  const text = query.value;
+  const start = text.indexOf("?");
+  const end = text.includes("#") ? text.indexOf("#") : text.length;
+  if (start < 0 || start >= end) {
+    preview.textContent = text;
+    return;
+  }
+
+  const parts = document.createDocumentFragment();
+  parts.append(text.slice(0, start));
+  let offset = start;
+  for (const pair of text.slice(start + 1, end).split("&")) {
+    const separator = text[offset];
+    const equals = pair.indexOf("=");
+    if (equals < 0) {
+      parts.append(separator + pair);
+    } else {
+      const valueStart = offset + 1 + equals + 1;
+      const valueEnd = offset + 1 + pair.length;
+      const button = document.createElement("button");
+      button.type = "button";
+      button.title = "Select this value in the query editor";
+      const value = document.createElement("span");
+      value.textContent = text.slice(valueStart, valueEnd);
+      button.append(separator + pair.slice(0, equals + 1), value);
+      button.addEventListener("click", () => {
+        query.focus();
+        query.setSelectionRange(valueStart, valueEnd);
+      });
+      parts.append(button);
+    }
+    offset += pair.length + 1;
+  }
+  parts.append(text.slice(end));
+  preview.replaceChildren(parts);
+  preview.scrollTop = 0;
 }
 
 function buildMenu() {
@@ -113,6 +155,7 @@ function navigate(event) {
     byId("title").textContent = current.title;
     byId("hint").textContent = current.hint;
     query.value = drafts.get(current) ?? base + current.query;
+    updatePreview();
     setMenu(false);
     document.title = current.title + " · NPD Tutorials";
   } else {
@@ -212,6 +255,7 @@ byId("request").addEventListener("submit", event => {
   else run(editorURL());
 });
 query.addEventListener("input", () => {
+  updatePreview();
   clearResults();
   fitQuery();
 });
@@ -223,6 +267,7 @@ query.addEventListener("keydown", event => {
 });
 byId("reset").addEventListener("click", () => {
   query.value = base + current.query;
+  updatePreview();
   fitQuery();
   clearResults();
   query.focus();
