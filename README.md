@@ -1,58 +1,21 @@
 # NPD Tutorials
 
-Learn to query the [CMS National Provider Directory (NPD)](https://directory.cms.gov/developers)
-using the Fast Healthcare Interoperability Resources (FHIR) R4 API.
+## [https://ftrotter-gov.github.io/npd_tutorials/](https://ftrotter-gov.github.io/npd_tutorials/)
 
-[Open the interactive FHIR query examples](https://ftrotter-gov.github.io/npd_tutorials/)
-
-Choose [practitioner search](https://ftrotter-gov.github.io/npd_tutorials/#practitioner)
-or [payer search](https://ftrotter-gov.github.io/npd_tutorials/#payer).
-Use **Other Searches** on the left to switch examples. As you edit the URL,
-**Query preview** shows parameter names in gray and values in green.
-Click a parameter to select its value in the editor. Select **Run query**
-to send the request directly to CMS. Use public directory data only.
-
-On a wide screen, **Overview** and **JSON** appear side by side. Expand a
-record in the overview and scroll through the full JSON response independently.
-**Copy JSON** copies the entire response for the current page.
-
-## About the Project
-
-Start with a question, run a live query, and follow the references in the
-response. Each tutorial uses public directory records and includes a
-copyable `curl` command. You can also open the query links in a browser.
+Run [practitioner](https://ftrotter-gov.github.io/npd_tutorials/#practitioner) or [payer](https://ftrotter-gov.github.io/npd_tutorials/#payer) FHIR queries against the CMS National Provider Directory.
 
 ## Documentation Index
 
-| What do you want to find? | Start here |
-| --- | --- |
-| Where does a practitioner work? | [Find a practitioner by NPI and follow their roles to organizations and locations](NPD%20FHIR%20Queries/Practitioner%20Queries.md#where-does-a-practitioner-work) |
-| Who practices at a site or in a specialty? | [Search by name, specialty or place](NPD%20FHIR%20Queries/Practitioner%20Queries.md#search-by-name-specialty-or-place) |
-| Which payer and endpoints belong to a plan? | [Get three Aetna Texas plans, their owner and their endpoints in one Bundle](NPD%20FHIR%20Queries/Payer%20Queries.md#one-payer-three-plans-and-their-endpoints) |
-| How do I start with a plan name or contract number? | [Find the payer that owns a plan](NPD%20FHIR%20Queries/Payer%20Queries.md#find-the-payer-that-owns-a-plan) |
-| How many Direct endpoints are listed? | [Find and count endpoints across the directory](NPD%20FHIR%20Queries/Payer%20Queries.md#find-and-count-endpoints) |
+- [Practitioner queries](NPD%20FHIR%20Queries/Practitioner%20Queries.md) — Find people, roles, organizations and practice locations.
+- [Payer queries](NPD%20FHIR%20Queries/Payer%20Queries.md) — Find insurance plans, their owners and endpoints.
+- [Query catalog](assets/examples.js) — View the URLs and descriptions behind the interactive examples.
+- [Website source](index.html) — Browse the [query editor](assets/app.js), [results viewer](assets/results.js) and [styles](assets/site.css).
+- [Community guide](COMMUNITY.md) — Preview the site locally, contribute a query or report a problem.
 
-## Running the examples
+<details>
+<summary>About the Project and Policies</summary>
 
-The base URL is `https://directory.cms.gov/fhir/`. Append a path from a
-tutorial and send an HTTP GET request. Keep the entire URL in single quotes
-at the command line so the shell passes every `&` to the server.
-
-A search returns a FHIR `Bundle`. Look in `entry[].resource` for the records.
-A direct read such as `Location/{id}` returns the resource itself. The
-directory changes over time, so a query may return different records later.
-
-See the [CMS CapabilityStatement](https://directory.cms.gov/fhir/metadata)
-for the server's published capabilities and [FHIR R4 search](https://hl7.org/fhir/R4/search.html)
-for search parameters and paging.
-
-## Community
-
-[Open an issue](https://github.com/ftrotter-gov/npd_tutorials/issues) to
-suggest a tutorial or report an example that no longer works. See
-[COMMUNITY.md](COMMUNITY.md) for the project contact and how to contribute.
-
-## Policies
+The tutorials pair live FHIR R4 examples with written guides and copyable `curl` commands. Use public directory data only.
 
 ### Open Source Policy
 
@@ -76,3 +39,5 @@ for repository dependencies.
 This project is in the public domain within the United States, and copyright and related rights in the work worldwide are waived through the [CC0 1.0 Universal public domain dedication](https://creativecommons.org/publicdomain/zero/1.0/) as indicated in [LICENSE](LICENSE).
 
 All contributions to this project will be released under the CC0 dedication. By submitting a pull request or issue, you are agreeing to comply with this waiver of copyright interest.
+
+</details>
