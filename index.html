@@ -7,8 +7,8 @@
   <title>FHIR query examples · NPD Tutorials</title>
   <!-- Original NPD logo from https://directory.cms.gov/assets/npd/npd-logo.png -->
   <link rel="icon" type="image/png" href="./assets/npd-logo.png">
-  <link rel="stylesheet" href="./assets/site.css">
-  <script type="module" src="./assets/app.js?v=3557229f42"></script>
+  <link rel="stylesheet" href="./assets/site.css?v=ad7e187f53">
+  <script type="module" src="./assets/app.js?v=60d9264f76"></script>
 </head>
 <body>
   <svg xmlns="http://www.w3.org/2000/svg" class="symbols" aria-hidden="true">
@@ -108,6 +108,7 @@
             <a id="guide">Read the guide <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
           </div>
           <p id="hint"></p>
+          <nav id="bug-steps" aria-label="Bug examples and workarounds" hidden></nav>
           <div class="editor">
             <div class="url-field">
               <label for="query">GET<span class="sr-only"> — Edit the query URL</span></label>
@@ -160,6 +161,9 @@
       </article>
     </section>
   </main>
-  <footer>Data source <a href="https://directory.cms.gov/">directory.cms.gov <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a></footer>
+  <footer>
+    Data source <a href="https://directory.cms.gov/">directory.cms.gov <svg class="icon" aria-hidden="true"><use href="#out"/></svg></a>
+    <a class="bugs-link" href="#bugs">Current confirmed bugs <svg class="icon" aria-hidden="true"><use href="#arrow"/></svg></a>
+  </footer>
 </body>
 </html>

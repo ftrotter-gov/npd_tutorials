@@ -1,4 +1,25 @@
 // Keep the query paths and order in sync with the links in NPD FHIR Queries.
+const unitedHealthcare = {
+  id: "unitedhealthcare",
+  title: "UnitedHealthcare prior authorization",
+  hint: "Search for UnitedHealthcare Insurance Company by exact name and include its endpoints. The payer feed lists one address for submission (PAS) and documentation (DTR), and another for coverage requirements (CRD).",
+  query: "Organization?name:exact=UNITEDHEALTHCARE%20INSURANCE%20COMPANY&_include=Organization:endpoint",
+  payerFeed: {
+    organization: "d28831a2-bdf3-5dfd-9f36-7fe36ec7dcca",
+    source: "https://github.com/ftrotter-gov/CMSPayerEndpointSeed/blob/a05a41ae380d0831452ba76cfb2fabbd126ba0a1/payer_index_files/medicare_advantage/unitedhealthcare_insurance_company/unitedhealthcare_insurance_company_d28831a2-bdf3-5dfd-9f36-7fe36ec7dcca.well_known_payer.json#L66-L68",
+    endpoints: [
+      {
+        address: "https://apigw.optum.com/oihub/fhirpriorauth/v1/fhirpa/R4/{payerId}/{lob}/",
+        label: "PAS 1.2 and DTR 1.2 · Submission and documentation",
+      },
+      {
+        address: "https://apigw.optum.com/oihub/fhirpriorauth/v1/cdsHooksServer/{payerId}/{lob}/api/cds-services",
+        label: "CRD 1.1 · Coverage requirements",
+      },
+    ],
+  },
+};
+
 export const guides = {
   practitioner: [
     {
@@ -88,26 +109,7 @@ export const guides = {
     {
       heading: "Electronic prior authorization",
       examples: [
-        {
-          id: "unitedhealthcare",
-          title: "UnitedHealthcare prior authorization",
-          hint: "Search for UnitedHealthcare Insurance Company by exact name and include its endpoints. The payer feed lists one address for submission (PAS) and documentation (DTR), and another for coverage requirements (CRD).",
-          query: "Organization?name:exact=UNITEDHEALTHCARE%20INSURANCE%20COMPANY&_include=Organization:endpoint",
-          payerFeed: {
-            organization: "d28831a2-bdf3-5dfd-9f36-7fe36ec7dcca",
-            source: "https://github.com/ftrotter-gov/CMSPayerEndpointSeed/blob/a05a41ae380d0831452ba76cfb2fabbd126ba0a1/payer_index_files/medicare_advantage/unitedhealthcare_insurance_company/unitedhealthcare_insurance_company_d28831a2-bdf3-5dfd-9f36-7fe36ec7dcca.well_known_payer.json#L66-L68",
-            endpoints: [
-              {
-                address: "https://apigw.optum.com/oihub/fhirpriorauth/v1/fhirpa/R4/{payerId}/{lob}/",
-                label: "PAS 1.2 and DTR 1.2 · Submission and documentation",
-              },
-              {
-                address: "https://apigw.optum.com/oihub/fhirpriorauth/v1/cdsHooksServer/{payerId}/{lob}/api/cds-services",
-                label: "CRD 1.1 · Coverage requirements",
-              },
-            ],
-          },
-        },
+        unitedHealthcare,
       ],
     },
     {
@@ -182,6 +184,62 @@ export const guides = {
           title: "Count Direct endpoints",
           hint: "Count Direct endpoints across all statuses. The server returns the total in Bundle.total and leaves out the individual records.",
           query: "Endpoint?connection-type=direct-project&_summary=count&_total=accurate",
+        },
+      ],
+    },
+  ],
+  bugs: [
+    {
+      heading: "ePrior Auth by payer",
+      anchor: "eprior-auth-by-payer",
+      examples: [
+        {
+          id: "eprior-auth",
+          step: "Try the PAS filter",
+          title: "Find a payer’s ePrior Auth endpoint",
+          hint: "UnitedHealthcare advertises one endpoint for Prior Authorization Support (PAS). The directory lacks the capability extension and ignores the proposed endpoint-capability filter. Look for the warning and all four endpoints in Overview.",
+          query: "Endpoint?endpoint-capability=davinci_pas_submission_endpoint&_id=15c5c7a7-10b1-44de-a486-f9f0bf5f8148,95da3280-3715-4075-af90-942b16e8cec4,99ef569d-f237-46a1-b97e-cdfdf554c864,a2f8c1a7-fb2b-4d8f-97b0-ccb771fe363b",
+        },
+        {
+          ...unitedHealthcare,
+          id: "payer-feed",
+          step: "Compare with the payer feed",
+          title: "Identify the submission endpoint in the payer feed",
+          hint: "Include all endpoints for the payer. Overview labels the PAS address using the payer feed. Compare it with the JSON, where the endpoint is called FHIR API and the capability extension is missing.",
+        },
+      ],
+    },
+    {
+      heading: "Chained practitioner searches",
+      anchor: "chained-practitioner-searches",
+      examples: [
+        {
+          id: "chained-search",
+          step: "Original query",
+          title: "Find roles for Tara Romero in Nevada",
+          hint: "The original search exceeded 100 intermediate matches before the server combined the filters. On Dec 30, 2026 it returned zero matches. Try the broader search to reproduce the current error, then use the two-step workaround.",
+          query: "PractitionerRole?practitioner.family=ROMERO&practitioner.given=TARA&location.address-state=NV&_include=PractitionerRole%3Apractitioner&_include=PractitionerRole%3Aorganization&_include=PractitionerRole%3Alocation",
+        },
+        {
+          id: "chained-limit",
+          step: "Broader search",
+          title: "Reproduce the chained search limit",
+          hint: "Removing the given name leaves ROMERO and NV. The server rejects the join with HTTP 400 and a too-costly error. A smaller page size won’t help because the search stops before the results are paged.",
+          query: "PractitionerRole?practitioner.family=ROMERO&location.address-state=NV&_include=PractitionerRole%3Apractitioner&_include=PractitionerRole%3Aorganization&_include=PractitionerRole%3Alocation",
+        },
+        {
+          id: "find-practitioner",
+          step: "1. Find the practitioner",
+          title: "Search the Practitioner records directly",
+          hint: "Apply both names to Practitioner in one search. Check the names and addresses before choosing an ID. The next example uses 1063714533 for Tara Romero.",
+          query: "Practitioner?family=ROMERO&given=TARA",
+        },
+        {
+          id: "roles-by-id",
+          step: "2. Look up roles",
+          title: "Look up roles by practitioner ID",
+          hint: "Use the chosen ID and include the related records. Keep roles linked to a Location with address.state equal to NV. This role currently has no Location reference, so its practice state is unknown.",
+          query: "PractitionerRole?practitioner=1063714533&_include=PractitionerRole:practitioner&_include=PractitionerRole:organization&_include=PractitionerRole:location",
         },
       ],
     },

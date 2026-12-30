@@ -1,6 +1,7 @@
-import { guides } from "./examples.js?v=c5a7b4fdc0";
+import { guides } from "./examples.js?v=2495cb42f0";
 import { renderResponse, resetResponse } from "./results.js?v=0ec8382324";
 
+const guideBase = "https://github.com/ftrotter-gov/npd_tutorials/blob/main/NPD%20FHIR%20Queries/";
 const base = "https://directory.cms.gov/fhir/";
 const accept = "application/fhir+json";
 const byId = id => document.getElementById(id);
@@ -8,7 +9,7 @@ const query = byId("query");
 const preview = byId("preview");
 const menu = byId("examples");
 const toggle = byId("menu-toggle");
-const category = { practitioner: "Practitioner", payer: "Payer" };
+const category = { practitioner: "Practitioner", payer: "Payer", bugs: "Bugs" };
 const status = byId("status");
 const feedback = byId("feedback");
 const runLabel = byId("run-label");
@@ -100,7 +101,8 @@ function buildMenu() {
       }
     }
     menu.append(list);
-    byId(topic + "-count").textContent = list.querySelectorAll("a").length;
+    const count = byId(topic + "-count");
+    if (count) count.textContent = list.querySelectorAll("a").length;
   }
 }
 
@@ -133,6 +135,28 @@ document.addEventListener("keydown", event => {
   }
 });
 
+// Keep the reported request and its workarounds together, even with the menu closed.
+function showBug(group) {
+  const steps = byId("bug-steps");
+  const number = guides.bugs.indexOf(group) + 1;
+  byId("position").textContent = "Current confirmed bugs · " + number + " of " + guides.bugs.length;
+  byId("guide").href = guideBase + "confirmed_bugs.md#" + group.anchor;
+  steps.replaceChildren();
+  for (const example of group.examples) {
+    const link = document.createElement("a");
+    link.href = "#bugs/" + example.id;
+    link.textContent = example.step;
+    if (example === current) link.setAttribute("aria-current", "page");
+    steps.append(link);
+  }
+  const next = guides.bugs[number % guides.bugs.length];
+  const link = document.createElement("a");
+  link.className = "next-bug";
+  link.href = "#bugs/" + next.examples[0].id;
+  link.textContent = next.heading + " →";
+  steps.append(link);
+}
+
 function navigate(event) {
   if (current) drafts.set(current, query.value);
   clearResults();
@@ -141,6 +165,7 @@ function navigate(event) {
   document.body.classList.toggle("searching", Boolean(groups));
   byId("home").hidden = Boolean(groups);
   byId("workspace").hidden = !groups;
+  byId("bug-steps").hidden = topic !== "bugs";
   if (groups) {
     const examples = groups.flatMap(group => group.examples);
     current = examples.find(example => example.id === id) || examples[0];
@@ -149,9 +174,12 @@ function navigate(event) {
     const selection = "#" + topic + "/" + current.id;
     menu.querySelector('a[href="' + selection + '"]').setAttribute("aria-current", "page");
     byId("workspace").classList.toggle("payer", topic === "payer");
-    byId("guide").href = "https://github.com/ftrotter-gov/npd_tutorials/blob/main/NPD%20FHIR%20Queries/" +
-      category[topic] + "%20Queries.md";
-    byId("position").textContent = category[topic] + " search · " + (examples.indexOf(current) + 1) + " of " + examples.length;
+    if (topic === "bugs") {
+      showBug(groups.find(group => group.examples.includes(current)));
+    } else {
+      byId("guide").href = guideBase + category[topic] + "%20Queries.md";
+      byId("position").textContent = category[topic] + " search · " + (examples.indexOf(current) + 1) + " of " + examples.length;
+    }
     byId("title").textContent = current.title;
     byId("hint").textContent = current.hint;
     query.value = drafts.get(current) ?? base + current.query;

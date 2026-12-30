@@ -8,6 +8,7 @@ Run [practitioner](https://ftrotter-gov.github.io/npd_tutorials/#practitioner) o
 
 - [Practitioner queries](NPD%20FHIR%20Queries/Practitioner%20Queries.md) — Find people, roles, organizations and practice locations.
 - [Payer queries](NPD%20FHIR%20Queries/Payer%20Queries.md) — Find insurance plans, their owners and endpoints.
+- [Current confirmed bugs](https://ftrotter-gov.github.io/npd_tutorials/#bugs) — Reproduce search issues and try the [workarounds](NPD%20FHIR%20Queries/confirmed_bugs.md).
 - [Query catalog](assets/examples.js) — View the URLs and descriptions behind the interactive examples.
 - [Website source](index.html) — Browse the [query editor](assets/app.js), [results viewer](assets/results.js) and [styles](assets/site.css).
 - [Community guide](COMMUNITY.md) — Preview the site locally, contribute a query or report a problem.

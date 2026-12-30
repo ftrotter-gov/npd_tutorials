@@ -49,8 +49,9 @@ header { background: white; border-bottom: 1px solid var(--line); }
 .bar a { color: #39506d; }
 .bar .brand { gap: 11px; font-size: 1.21rem; letter-spacing: -.035em; color: var(--ink); }
 .brand:hover { text-decoration: none; }
-footer { gap: 6px; padding: 24px var(--gutter); color: var(--muted); }
+footer { flex-wrap: wrap; gap: 6px; padding: 24px var(--gutter); color: var(--muted); }
 footer, footer a { font-size: .86rem; }
+footer .bugs-link { margin-left: auto; }
 noscript { padding: 16px; text-align: center; }
 
 /* Topic chooser */
@@ -139,6 +140,12 @@ aside {
 .search-list a { display: block; border-radius: 6px; margin: 2px 0; padding: 7px 9px; font-size: .93rem; color: #39506d; scroll-margin-top: 74px; }
 .search-list a:hover { background: var(--wash); text-decoration: none; }
 .search-list [aria-current] { background: var(--tint); color: var(--accent); font-weight: 650; }
+
+/* Reproduction steps and workarounds use the same editor and result panes. */
+#bug-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 12px; }
+#bug-steps a { font-size: .89rem; font-weight: 600; padding: 5px 10px; border-radius: 6px; }
+#bug-steps [aria-current] { background: var(--tint); color: var(--ink); }
+#bug-steps .next-bug { margin-left: auto; padding-right: 0; }
 
 /* Query editor */
 article { display: grid; grid-template-rows: auto minmax(260px, 1fr); min-width: 0; }
@@ -270,6 +277,7 @@ pre { font-size: .86rem; line-height: 1.55; color: #173862; background: #fbfcff;
 .records pre { padding: 14px; overflow: auto; max-height: 40vh; border-radius: 8px; margin-bottom: 14px; background: var(--wash); }
 
 @media (min-width: 1001px) and (max-height: 800px) {
+  #home { padding-block: 30px; }
   .searching .bar { min-height: 58px; }
   #request { padding-block: 10px 6px; }
   #hint { margin: 4px 0 8px; }
