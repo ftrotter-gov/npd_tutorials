@@ -145,7 +145,28 @@ aside {
 #bug-steps { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 8px; margin: 0 0 12px; }
 #bug-steps a { font-size: .89rem; font-weight: 600; padding: 5px 10px; border-radius: 6px; }
 #bug-steps [aria-current] { background: var(--tint); color: var(--ink); }
-#bug-steps .next-bug { margin-left: auto; padding-right: 0; }
+#bug-steps .next-bug { margin-left: auto; }
+
+/* Yellow marks a known failing example, independent of its HTTP status. */
+.search-list a.known-failure, #bug-steps .known-failure {
+  background: #fff3b8;
+  color: #694600;
+}
+.search-list a.known-failure[aria-current], #bug-steps .known-failure[aria-current] {
+  background: #ffdc59;
+  color: #392800;
+  box-shadow: inset 0 0 0 1px #d6a415;
+}
+#request.known-failure {
+  background: #fff9da;
+  border-bottom-color: #dfbd3c;
+  box-shadow: inset 5px 0 #f0bd18;
+}
+.known-failure #title { color: #604000; }
+.known-failure .url-field { background: white; border-color: #c79e21; }
+.known-failure .url-field label { background: #ffed99; border-color: #c79e21; color: #574000; }
+.known-failure .run { background: #ffda39; color: #392800; box-shadow: inset 0 0 0 1px #c79e21; }
+#status.warning { color: #694600; background: #fff3b8; padding: 2px 8px; border-radius: 4px; font-weight: 600; }
 
 /* Query editor */
 article { display: grid; grid-template-rows: auto minmax(260px, 1fr); min-width: 0; }

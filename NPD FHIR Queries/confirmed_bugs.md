@@ -15,7 +15,7 @@ identifies one endpoint for Prior Authorization Support (PAS). The directory
 returns four endpoints for this payer. The search below restricts `_id` to
 those four records and asks for the one with the PAS capability.
 
-[Try the PAS filter](https://ftrotter-gov.github.io/npd_tutorials/#bugs/eprior-auth)
+[FAIL: The directory ignores the ePrior Auth filter](https://ftrotter-gov.github.io/npd_tutorials/#bugs/eprior-auth)
 
 ```bash
 curl -sS -H 'Accept: application/fhir+json' \
@@ -36,7 +36,7 @@ An unfiltered result does not tell you which services a payer offers.
 
 ### Compare the addresses with the payer feed
 
-[Include UnitedHealthcare’s endpoints](https://ftrotter-gov.github.io/npd_tutorials/#bugs/payer-feed)
+[WORKAROUND: Match the PAS address to the payer feed](https://ftrotter-gov.github.io/npd_tutorials/#bugs/payer-feed)
 
 ```bash
 curl -sS -H 'Accept: application/fhir+json' \
@@ -58,7 +58,7 @@ A chained search follows references from `PractitionerRole` to
 `Practitioner` and `Location`. The expected result is the set of roles
 matching all three conditions together.
 
-[Run the original query](https://ftrotter-gov.github.io/npd_tutorials/#bugs/chained-search)
+[ORIGINAL: The reported three-filter search](https://ftrotter-gov.github.io/npd_tutorials/#bugs/chained-search)
 
 ```bash
 curl -sS -H 'Accept: application/fhir+json' \
@@ -83,7 +83,7 @@ Remove only `practitioner.given=TARA`. The broader search returned HTTP 400
 and a `too-costly` OperationOutcome. This response does not specify a numeric
 limit.
 
-[Try ROMERO and NV](https://ftrotter-gov.github.io/npd_tutorials/#bugs/chained-limit)
+[FAIL: The server rejects the ROMERO + NV join](https://ftrotter-gov.github.io/npd_tutorials/#bugs/chained-limit)
 
 ```bash
 curl -sS -H 'Accept: application/fhir+json' \
@@ -96,7 +96,7 @@ curl -sS -H 'Accept: application/fhir+json' \
 resource. Check the names and addresses to choose the right practitioner
 before copying the FHIR `id`.
 
-[Find the practitioner](https://ftrotter-gov.github.io/npd_tutorials/#bugs/find-practitioner)
+[WORKAROUND: Step 1. Find the practitioner ID](https://ftrotter-gov.github.io/npd_tutorials/#bugs/find-practitioner)
 
 ```bash
 curl -sS -H 'Accept: application/fhir+json' \
@@ -107,7 +107,7 @@ curl -sS -H 'Accept: application/fhir+json' \
 example uses `1063714533`. Include the practitioner, organization and
 locations with the roles.
 
-[Look up roles by ID](https://ftrotter-gov.github.io/npd_tutorials/#bugs/roles-by-id)
+[WORKAROUND: Step 2. Look up roles by ID](https://ftrotter-gov.github.io/npd_tutorials/#bugs/roles-by-id)
 
 ```bash
 curl -sS -H 'Accept: application/fhir+json' \

@@ -1,4 +1,4 @@
-import { guides } from "./examples.js?v=2495cb42f0";
+import { guides } from "./examples.js?v=06d90d8dcf";
 import { renderResponse, resetResponse } from "./results.js?v=0ec8382324";
 
 const guideBase = "https://github.com/ftrotter-gov/npd_tutorials/blob/main/NPD%20FHIR%20Queries/";
@@ -75,6 +75,18 @@ function updatePreview() {
   preview.scrollTop = 0;
 }
 
+function exampleLabel(example, text = example.title) {
+  return example.kind ? example.kind + ": " + text : text;
+}
+
+function exampleLink(topic, example, text) {
+  const link = document.createElement("a");
+  link.href = "#" + topic + "/" + example.id;
+  link.textContent = exampleLabel(example, text);
+  link.classList.toggle("known-failure", example.kind === "FAIL");
+  return link;
+}
+
 function buildMenu() {
   const topics = document.createElement("div");
   topics.className = "topics";
@@ -94,10 +106,7 @@ function buildMenu() {
       heading.className = "group-title";
       list.append(heading);
       for (const example of group.examples) {
-        const link = document.createElement("a");
-        link.href = "#" + topic + "/" + example.id;
-        link.textContent = example.title;
-        list.append(link);
+        list.append(exampleLink(topic, example));
       }
     }
     menu.append(list);
@@ -143,17 +152,13 @@ function showBug(group) {
   byId("guide").href = guideBase + "confirmed_bugs.md#" + group.anchor;
   steps.replaceChildren();
   for (const example of group.examples) {
-    const link = document.createElement("a");
-    link.href = "#bugs/" + example.id;
-    link.textContent = example.step;
+    const link = exampleLink("bugs", example, example.step);
     if (example === current) link.setAttribute("aria-current", "page");
     steps.append(link);
   }
   const next = guides.bugs[number % guides.bugs.length];
-  const link = document.createElement("a");
-  link.className = "next-bug";
-  link.href = "#bugs/" + next.examples[0].id;
-  link.textContent = next.heading + " →";
+  const link = exampleLink("bugs", next.examples[0], next.heading + " →");
+  link.classList.add("next-bug");
   steps.append(link);
 }
 
@@ -180,12 +185,13 @@ function navigate(event) {
       byId("guide").href = guideBase + category[topic] + "%20Queries.md";
       byId("position").textContent = category[topic] + " search · " + (examples.indexOf(current) + 1) + " of " + examples.length;
     }
-    byId("title").textContent = current.title;
+    byId("request").classList.toggle("known-failure", current.kind === "FAIL");
+    byId("title").textContent = exampleLabel(current);
     byId("hint").textContent = current.hint;
     query.value = drafts.get(current) ?? base + current.query;
     updatePreview();
     setMenu(false);
-    document.title = current.title + " · NPD Tutorials";
+    document.title = exampleLabel(current) + " · NPD Tutorials";
   } else {
     current = null;
     setMenu(false);
@@ -251,8 +257,13 @@ async function run(url) {
     const data = await response.json().catch(() => null);
     if (controller !== activeRequest) return;
     if (controller.signal.aborted) throw new Error("Timeout");
-    status.textContent = "HTTP " + response.status;
-    status.className = response.ok ? "ok" : "error";
+    // A successful HTTP response can still report an ignored search parameter.
+    const warning = response.ok && data?.entry?.some(({ resource }) =>
+      resource?.resourceType === "OperationOutcome" &&
+      resource.issue?.some(issue => issue.severity === "warning")
+    );
+    status.textContent = "HTTP " + response.status + (warning ? " · FHIR warning" : "");
+    status.className = !response.ok ? "error" : warning ? "warning" : "ok";
     if (!data) {
       resetResponse("The directory did not return JSON. Check the request and try again.");
       return;
